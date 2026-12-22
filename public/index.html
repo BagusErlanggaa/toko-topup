@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toko Topup & Premium</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><h1>Isi diamond, buka premium.</h1><p>Tanpa daftar akun. Pilih, isi data, bayar pakai QRIS.</p></header>
+<main>
+  <section id="shop">
+    <div class="bar">
+    <nav><button data-tab="game" class="on" aria-pressed="true">Topup game</button><button data-tab="premium" aria-pressed="false">Aplikasi premium</button></nav>
+    <input id="search" type="search" placeholder="Cari game atau aplikasi" aria-label="Cari">
+    </div>
+    <div id="groups" class="chips"></div>
+    <div id="items" class="items" aria-live="polite">Memuat daftar game dan aplikasi…</div>
+  </section>
+  <form id="form" class="ticket" hidden>
+    <h2 id="picked"></h2><p id="price" class="price"></p>
+    <div id="gameFields">
+      <label>ID game<input name="target" autocomplete="off"></label>
+      <label>Zone / server ID (jika ada)<input name="zone" autocomplete="off"></label>
+    </div>
+    <label>No. telepon<input name="phone" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx" required></label>
+    <p class="note">Periksa lagi datanya. Salah ID tidak bisa dibatalkan.</p>
+    <button class="buy">Bayar dengan QRIS</button>
+    <p id="error" class="error" role="alert"></p>
+  </form>
+  <section id="status" class="ticket" hidden>
+    <h2 id="title"></h2><p id="summary"></p>
+    <p class="note">Jangan tutup halaman ini sampai pesanan selesai. Kalau tertutup, buka lagi link yang sama.</p>
+    <div id="qr"></div>
+    <dl id="detail"></dl>
+    <a id="wa" target="_blank" rel="noopener" hidden>Simpan bukti ke WhatsApp saya</a>
+    <button id="again" type="button">Beli lagi</button>
+  </section>
+</main>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script defer src="/app.js"></script>
+</body>
+</html>
