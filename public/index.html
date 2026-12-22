@@ -2,19 +2,28 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Toko Topup & Premium</title>
+<title>Nexora: Topup Game & Aplikasi Premium</title>
+<link rel="icon" type="image/png" href="https://nexora-topup-delta.vercel.app/logo.png">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header><h1>Isi diamond, buka premium.</h1><p>Tanpa daftar akun. Pilih, isi data, bayar pakai QRIS.</p></header>
+<header>
+  <div class="brand"><img src="https://nexora-topup-delta.vercel.app/logo.png" alt="Nexora" width="260" height="70" fetchpriority="high"></div>
+  <h1>Isi diamond, buka premium.</h1><p>Tanpa daftar akun. Pilih, isi data, bayar pakai QRIS.</p>
+</header>
 <main>
   <section id="shop">
     <div class="bar">
-    <nav><button data-tab="game" class="on" aria-pressed="true">Topup game</button><button data-tab="premium" aria-pressed="false">Aplikasi premium</button></nav>
-    <input id="search" type="search" placeholder="Cari game atau aplikasi" aria-label="Cari">
+      <div id="browse">
+        <nav><button type="button" data-tab="game" class="on" aria-pressed="true">Topup game</button><button type="button" data-tab="premium" aria-pressed="false">Aplikasi premium</button></nav>
+        <input id="search" type="search" placeholder="Cari game atau aplikasi" aria-label="Cari">
+      </div>
+      <div id="head" hidden>
+        <button id="back" type="button">← Semua kategori</button>
+        <h2 id="groupName"></h2>
+      </div>
     </div>
-    <div id="groups" class="chips"></div>
     <div id="items" class="items" aria-live="polite">Memuat daftar game dan aplikasi…</div>
   </section>
   <form id="form" class="ticket" hidden>

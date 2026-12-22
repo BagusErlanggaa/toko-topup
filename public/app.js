@@ -1,6 +1,7 @@
 const $ = s => document.querySelector(s);
 const rp = n => 'Rp ' + Number(n).toLocaleString('id-ID');
-let data, tab = 'game', group, item, timer, phone = '';
+// group null = tampilan daftar kategori
+let data, tab = 'game', group = null, item = null, timer, phone = '';
 
 function el(tag, text, onclick) {
   const e = document.createElement(tag);
@@ -13,42 +14,77 @@ async function request(url, opt) {
   if (!r.ok) throw new Error(j.error);
   return j;
 }
+function categoryButton(g) {
+  const ready = data[tab].filter(i => i.group === g && i.stock !== 0).length;
+  const b = el('button', undefined, () => openGroup(g));
+  b.className = 'cat';
+  b.append(el('span', g), el('small', ready ? `${ready} pilihan` : 'Stok habis'));
+  return b;
+}
+function itemButton(i) {
+  const b = el('button', undefined, () => pick(i));
+  b.append(el('span', i.name), el('b', i.stock === 0 ? 'Stok habis' : rp(i.price)));
+  b.disabled = i.stock === 0;
+  b.className = i === item ? 'sel' : '';
+  b.setAttribute('aria-pressed', i === item);
+  return b;
+}
 function render() {
-  const q = $('#search').value.toLowerCase();
-  const groups = [...new Set(data[tab].map(i => i.group))].filter(g => g.toLowerCase().includes(q));
-  if (!groups.includes(group)) group = groups[0];
-  $('#groups').replaceChildren(...groups.map(g => {
-    const b = el('button', g, () => { group = g; pick(null); });
-    b.className = g === group ? 'on' : '';
-    b.setAttribute('aria-pressed', g === group);
-    return b;
-  }));
-  $('#items').replaceChildren(...data[tab].filter(i => i.group === group).map(i => {
-    const b = el('button', undefined, () => pick(i));
-    b.append(el('span', i.name), el('b', i.stock === 0 ? 'Stok habis' : rp(i.price)));
-    b.disabled = i.stock === 0;
-    b.className = i === item ? 'sel' : '';
-    b.setAttribute('aria-pressed', i === item);
-    return b;
-  }));
-  if (!groups.length) $('#items').textContent = 'Produk tidak ditemukan. Coba kata lain.';
+  const inside = group !== null;
+  $('#browse').hidden = inside;
+  $('#head').hidden = !inside;
+  document.querySelectorAll('nav button').forEach(x => {
+    x.classList.toggle('on', x.dataset.tab === tab);
+    x.setAttribute('aria-pressed', x.dataset.tab === tab);
+  });
+  if (!data) return;
+
+  let buttons, empty;
+  if (inside) {
+    $('#groupName').textContent = group;
+    buttons = data[tab].filter(i => i.group === group).map(itemButton);
+    empty = 'Belum ada produk di kategori ini. Pilih kategori lain.';
+  } else {
+    const q = $('#search').value.trim().toLowerCase();
+    buttons = [...new Set(data[tab].map(i => i.group))].filter(g => g.toLowerCase().includes(q)).map(categoryButton);
+    empty = q ? 'Kategori tidak ditemukan. Coba kata lain.' : 'Belum ada produk. Coba lagi nanti.';
+  }
+  if (!buttons.length) { const p = el('p', empty); p.className = 'empty'; buttons = [p]; }
+  $('#items').replaceChildren(...buttons);
 }
 function pick(i) {
   item = i; render();
   $('#form').hidden = !i;
+  $('#error').textContent = '';
   if (!i) return;
   $('#picked').textContent = `${i.group} - ${i.name}`;
   $('#price').textContent = rp(i.price);
   $('#gameFields').hidden = tab !== 'game';
   $('[name=target]').required = tab === 'game';
-  if (innerWidth < 800) $('#form').scrollIntoView({ behavior: 'smooth' });
+  if (innerWidth < 820) $('#form').scrollIntoView({ behavior: 'smooth' });
 }
+function toTop() {
+  if ($('.bar').getBoundingClientRect().top < 0) $('.bar').scrollIntoView();
+}
+// riwayat browser dipakai supaya tombol "kembali" di HP balik ke daftar kategori
+function openGroup(g) {
+  group = g;
+  history.pushState({ tab, group }, '');
+  pick(null); toTop();
+  $('#back').focus({ preventScroll: true });
+}
+$('#back').onclick = () => history.back();
+window.onpopstate = e => {
+  if ($('#shop').hidden) return;
+  tab = e.state?.tab || tab;
+  group = e.state?.group ?? null;
+  pick(null); toTop();
+};
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   tab = b.dataset.tab; $('#search').value = '';
-  document.querySelectorAll('nav button').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
-  if (data) pick(null);
+  pick(null);
 });
-$('#search').oninput = () => data && render();
+$('#search').oninput = () => render();
 
 $('#form').onsubmit = async e => {
   e.preventDefault();
@@ -105,5 +141,10 @@ if (location.hash.length > 1) {
   $('#shop').hidden = true; $('#status').hidden = false;
   poll(location.hash.slice(1));
 }
-request('/api/catalog').then(d => { data = d; render(); })
-  .catch(e => $('#items').textContent = 'Produk gagal dimuat: ' + e.message + '. Muat ulang halaman.');
+request('/api/catalog').then(d => {
+  data = d;
+  // muat ulang di dalam kategori tetap di kategori itu
+  const s = history.state;
+  if (s?.group && d[s.tab]?.some(i => i.group === s.group)) { tab = s.tab; group = s.group; }
+  render();
+}).catch(e => $('#items').textContent = 'Produk gagal dimuat: ' + e.message + '. Muat ulang halaman.');
